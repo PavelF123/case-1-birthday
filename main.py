@@ -1,6 +1,6 @@
 from datetime import date
 
-DAYS_OF_WEEK_RU = (
+DAYS_OF_WEEK = (
     "Понедельник",
     "Вторник",
     "Среда",
@@ -10,7 +10,7 @@ DAYS_OF_WEEK_RU = (
     "Воскресенье",
 )
 
-DIGIT_PATTERNS = {
+DIGITS = {
     "0": [
         " *** ",
         "*   *",
@@ -91,79 +91,61 @@ DIGIT_PATTERNS = {
 }
 
 
-def get_day_of_week(birth_date: date) -> str:
-    """Определяет день недели по дате рождения."""
-    return DAYS_OF_WEEK_RU[birth_date.weekday()]
+def get_day_of_week(birth_date):
+    return DAYS_OF_WEEK[birth_date.weekday()]
 
 
-def is_leap_year(year: int) -> bool:
-    """Определяет, является ли переданный год високосным."""
+def is_leap_year(year):
     return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)
 
 
-def calculate_age(birth_date: date, current_date: date | None = None) -> int:
-    """Вычисляет полное количество лет пользователя на текущую дату."""
-    today = current_date or date.today()
-    years = today.year - birth_date.year
+def calculate_age(birth_date):
+    today = date.today()
+    age = today.year - birth_date.year
     if (today.month, today.day) < (birth_date.month, birth_date.day):
-        years -= 1
-    return years
+        age -= 1
+    return age
 
 
-def format_digital_date(birth_date: date) -> str:
-    """Формирует строковое представление даты дд мм гггг звёздочками (*)."""
-    formatted = f"{birth_date.day:02d} {birth_date.month:02d} {birth_date.year:04d}"
-    rows = []
-    for row_idx in range(5):
-        line_parts = [DIGIT_PATTERNS[ch][row_idx] for ch in formatted]
-        rows.append("  ".join(line_parts))
-    return "\n".join(rows)
+def print_digital_date(birth_date):
+    date_str = f"{birth_date.day:02d} {birth_date.month:02d} {birth_date.year:04d}"
+    for row in range(5):
+        line = []
+        for ch in date_str:
+            line.append(DIGITS[ch][row])
+        print("  ".join(line))
 
 
-def read_int(prompt: str) -> int:
-    """Запрашивает у пользователя целое число с проверкой корректности ввода."""
+def get_birth_date():
     while True:
-        raw = input(prompt).strip()
         try:
-            return int(raw)
-        except ValueError:
-            print("Ошибка: введите целое число.")
-
-
-def get_user_birth_date() -> date:
-    """Последовательно запрашивает день, месяц и год рождения и валидирует дату."""
-    while True:
-        day = read_int("Введите день вашего рождения (1-31): ")
-        month = read_int("Введите месяц вашего рождения (1-12): ")
-        year = read_int("Введите год вашего рождения (например, 2003): ")
-        try:
+            day = int(input("Введите день рождения (1-31): "))
+            month = int(input("Введите месяц рождения (1-12): "))
+            year = int(input("Введите год рождения (например, 2003): "))
             birth_date = date(year, month, day)
         except ValueError:
-            print("Ошибка: такой календарной даты не существует. Повторите ввод.\n")
+            print("Некорректная дата. Попробуйте ввести значения ещё раз.\n")
             continue
 
         if birth_date > date.today():
-            print("Ошибка: дата рождения не может быть позже сегодняшней даты.\n")
+            print("Дата рождения не может быть больше текущей даты.\n")
             continue
 
         return birth_date
 
 
-def main() -> None:
-    print("=== Стилистическое преобразование даты рождения ===")
-    birth_date = get_user_birth_date()
-
-    weekday_name = get_day_of_week(birth_date)
-    leap_status = "високосным" if is_leap_year(birth_date.year) else "невисокосным"
+def main():
+    birth_date = get_birth_date()
+    weekday = get_day_of_week(birth_date)
+    leap_text = "високосный" if is_leap_year(birth_date.year) else "невисокосный"
     age = calculate_age(birth_date)
 
     print(f"\nДата рождения: {birth_date.strftime('%d.%m.%Y')}")
-    print(f"День недели рождения: {weekday_name}")
-    print(f"{birth_date.year} год был {leap_status}.")
-    print(f"Ваш текущий возраст (полных лет): {age}")
-    print("\nДата рождения на электронном табло (дд мм гггг):")
-    print(format_digital_date(birth_date))
-    input("\nНажмите Enter для выхода...")
+    print(f"День недели: {weekday}")
+    print(f"{birth_date.year} год — {leap_text}.")
+    print(f"Полных лет: {age}")
+    print("\nДата рождения на электронном табло:")
+    print_digital_date(birth_date)
 
 
 if __name__ == "__main__":
